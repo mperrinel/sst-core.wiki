@@ -25,7 +25,7 @@ statA.addParams({"type":"sst.StatVTK"})
 The second line creates a statistic named **traffic_intensity**.
 The third line brings the type **sst.StatVTK** to the statistic object using **addParams** method.
 
-# How does that works
+# How does that work
 The idea was to reproduce the mechanism of subComponent creation:
 ```
 subA = a.setSubComponent("port0", "ctest.ActivePort")
