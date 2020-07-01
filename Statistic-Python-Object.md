@@ -93,9 +93,18 @@ PyTypeObject PyModel_StatType = {
 };
 ```
 
-The **statInit** method is called at the creation of the object and the **statisticMethods** refers to a table of allowed method that can be called from the Python side and associated to some C++ methods : 
+The **statInit** method is called at the creation of the object and contructs the new **PyStatistic** object and the **statisticMethods** refers to a table of allowed methods accessible from the Python side and associated to some C++ methods : 
 
 ```
+// pymodel_stat.cc
+
+static int statInit(StatisticPy_t *self, PyObject *args, PyObject *UNUSED(kwds))
+{
+...
+    PyStatistic *obj = new PyStatistic(self,id);
+...
+}
+
 static PyMethodDef statisticMethods[] = {
     {   "addParam",
         statAddParam, METH_VARARGS,
@@ -107,4 +116,5 @@ static PyMethodDef statisticMethods[] = {
 };
 ```
 
+The **PyStatistic** structure is defined in the pymode_stat.h file. This structure makes the link between the Statistic Python object and the ConfigStatistic class. Indeed, it has a **getStat** method that permits to find the ConfigStatistic object using the graph.
 
