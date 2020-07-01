@@ -33,7 +33,7 @@ subA = a.setSubComponent("port0", "ctest.ActivePort")
 This line shows the way to create a subComponent from a component. The way to create a statistic for a component is basically the same.
 The difference are the **setStatistic** method used only one parameter instead of two for **setSubComponent** and the type of the object returned is not the same.
 
-## The link between Python and C++
+## Archi : Component have now some Statistics
 
 The pymodel_comp.cc file holds the **componentMethods** table which defines the associations between the methods of a component python object and its corresponding C++ method:
 
@@ -55,7 +55,7 @@ The **compSetStatistic** is the new method that permits to :
 1.  Create a new ConfigStatistic object and to provide it to the **enabledStatistics** vector, which is a member variable of the ConfigComponent object. This part is also done by the **enableStatistic** method of the current API .
 2.  Create a Statistic python object and to return it to the python side.
 
-## The ConfigStatistic
+## The new ConfigStatistic type
 The ConfigGraph class holds a **SparseVectorMap<ComponentId_t,ConfigComponent>** as a member variable. Each time that a component is created on the python file, a corresponding **ConfigComponent** is created and added to the **SparseVectorMap** of the **ConfigGraph**. The ConfigComponent contains all the parameters of a Component and can be manipulated from the python parameter file. Indeed, calling the setSubComponent method from the python file results on a creation of a ConfigComponent that is added to the **subComponents** vector of the ConfigComponent. In the same way, calling the new method setStatistic results on creating and adding a ConfigStatistic to the **enabledStatistics** vector of the ConfigComponent.
 The **enabledStatistics** vector is not a new member variable of the ConfigComponent structure, but its type has been changed from StatisticInfo (which becomes deprecated) to ConfigStatistic : 
 
