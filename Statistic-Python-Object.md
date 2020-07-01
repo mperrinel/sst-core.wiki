@@ -69,5 +69,42 @@ The **enabledStatistics** vector is not a new member variable of the ConfigCompo
 A ConfigStatistic holds the name and the parameters of a Statistic. In addition, it also have a StatisticId_t and a ComponentId_t. The StatisticId_t is a new feature that permits to a Statistic to be found from the Graph. This StatisticId_t is computed exactly as a ComponentId_t of a SubComponent is created. By this way, we can ensure that every statistics have a unique Id even if they are created from different components. The ComponentId_t of a statistic is the id of the component used to create it.
 
 ## The pymodel_stat
-TODO
+
+In the **setStatistic** method, in case of the ConfigStatistic creation success, the statistic python object is created :
+
+```
+PyObject *statObj = PyObject_CallObject((PyObject*)&PyModel_StatType, argList);
+```
+PyModel_StatType refers to the PyTypeObject defined in the pymodel_stat.cc file : 
+
+```
+PyTypeObject PyModel_StatType = {
+    PyVarObject_HEAD_INIT(nullptr, 0)
+    "sst.Statistic",           /* tp_name */
+    sizeof(StatisticPy_t),     /* tp_basicsize */
+    0,                         /* tp_itemsize */
+    (destructor)statDealloc,   /* tp_dealloc */
+...
+    statisticMethods,                /* tp_methods */
+...
+    (initproc)statInit,        /* tp_init */
+...
+   0,                         /* tp_version_tag */
+};
+```
+
+The **statInit** method is called at the creation of the object and the **statisticMethods** refers to a table of allowed method that can be called from the Python side and associated to some C++ methods : 
+
+```
+static PyMethodDef statisticMethods[] = {
+    {   "addParam",
+        statAddParam, METH_VARARGS,
+        "Adds a parameter(name, value)"},
+    {   "addParams",
+        statAddParams, METH_O,
+        "Adds Multiple Parameters from a dict"},
+     {   nullptr, nullptr, 0, nullptr }
+};
+```
+
 
