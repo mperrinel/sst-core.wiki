@@ -31,7 +31,7 @@ The idea was to reproduce the mechanism of subComponent creation:
 subA = a.setSubComponent("port0", "ctest.ActivePort")
 ```
 This line shows the way to create a subComponent from a component. The way to create a statistic for a component is basically the same.
-The difference are **setStatistic** method used only one parameter instead of two for **setSubComponent** and the type of the object returned is not the same.
+The difference are the **setStatistic** method used only one parameter instead of two for **setSubComponent** and the type of the object returned is not the same.
 
 ## The link between Python and C++
 
