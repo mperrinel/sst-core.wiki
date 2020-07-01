@@ -33,7 +33,7 @@ subA = a.setSubComponent("port0", "ctest.ActivePort")
 This line shows the way to create a subComponent from a component. The way to create a statistic for a component is basically the same.
 The difference are the **setStatistic** method used only one parameter instead of two for **setSubComponent** and the type of the object returned is not the same.
 
-## Component have now some Statistics
+## Update of the ConfigComponent class
 
 The pymodel_comp.cc file holds the **componentMethods** table which defines the associations between the methods of a component python object and its corresponding C++ method:
 
