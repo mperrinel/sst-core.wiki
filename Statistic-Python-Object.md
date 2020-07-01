@@ -52,12 +52,12 @@ The pymodel_comp.cc file holds the **componentMethods** table which defines the 
 Calling **setSubComponent** method on a component python object results in calling the **compSetSubComponent** method on this C++ file. As a same way, the **setStatistic** python method is associated to the **compSetStatistic** C++ method.
 
 The **compSetStatistic** is the new method that permits to : 
-1.  Create a new ConfigStatistic object and to provide it to the **enabledStatistics** vector, which is a variable member of the ConfigComponent object. This part is also done by the **enableStatistic** method of the current API .
+1.  Create a new ConfigStatistic object and to provide it to the **enabledStatistics** vector, which is a member variable of the ConfigComponent object. This part is also done by the **enableStatistic** method of the current API .
 2.  Create a Statistic python object and to return it to the python side.
 
 ## The ConfigStatistic
-The ConfigGraph class holds a **SparseVectorMap<ComponentId_t,ConfigComponent>** as a variable member. Each time that a component is created on the python file, a corresponding **ConfigComponent** is created and added to the **SparseVectorMap** of the **ConfigGraph**. The ConfigComponent contains all the parameters of a Component and can be manipulated from the python parameter file. Indeed, calling the setSubComponent method from the python file results on a creation of a ConfigComponent that is added to the **subComponents** vector of the ConfigComponent. In the same way, calling the new method setStatistic results on creating and adding a ConfigStatistic to the **enabledStatistics** vector of the ConfigComponent.
-The **enabledStatistics** vector is not a new variable member of the ConfigComponent structure, but its type has been changed from StatisticInfo to ConfigStatistic : 
+The ConfigGraph class holds a **SparseVectorMap<ComponentId_t,ConfigComponent>** as a member variable. Each time that a component is created on the python file, a corresponding **ConfigComponent** is created and added to the **SparseVectorMap** of the **ConfigGraph**. The ConfigComponent contains all the parameters of a Component and can be manipulated from the python parameter file. Indeed, calling the setSubComponent method from the python file results on a creation of a ConfigComponent that is added to the **subComponents** vector of the ConfigComponent. In the same way, calling the new method setStatistic results on creating and adding a ConfigStatistic to the **enabledStatistics** vector of the ConfigComponent.
+The **enabledStatistics** vector is not a new member variable of the ConfigComponent structure, but its type has been changed from StatisticInfo to ConfigStatistic : 
 
 ```
 // ConfigGraph.h - ConfigStatistic class
