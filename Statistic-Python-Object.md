@@ -1,4 +1,4 @@
-This page explain the architecture of the new Statistic Python Object
+This page explains the architecture of the new Statistic Python Object and the modification done on the Current Statistic API.
 
 # How to create a Statistic Python Object
 
