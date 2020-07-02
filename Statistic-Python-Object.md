@@ -118,5 +118,5 @@ static PyMethodDef statisticMethods[] = {
 };
 ```
 
-The **PyStatistic** and the **StatisticPy_t** structures are defined in the pymode_stat.h file. These structure makes the link between the Statistic created in the python file and the ConfigStatistic class. Indeed, the **StatisticPy_t** has a **PyStatistic** pointer as a member variable which has a **getStat** method that permits to find the ConfigStatistic object using the graph.
+The **PyStatistic** and the **StatisticPy_t** structures are defined in the pymode_stat.h file. These structures makes the link between the Statistic created in the python file and the ConfigStatistic class. Indeed, the **StatisticPy_t** has a **PyStatistic** pointer as a member variable which has a **getStat** method that permits to find the ConfigStatistic object using the graph.
 
