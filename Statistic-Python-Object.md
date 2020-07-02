@@ -9,12 +9,12 @@ a = sst.Component("a", "ctest.CtestComponent")
 a.enableStatistics(["traffic_intensity"], {"type":"sst.StatVTK"})
 ```
 
-The first line creates a component named **a** of type **ctest.CtestComponent**.
-The second line enables a statistic named **traffic_intensity** of type **sst.StatVTK**.
+The first line creates a Component named **a** of type **ctest.CtestComponent**.
+The second line enables a Statistic named **traffic_intensity** of type **sst.StatVTK**.
 
-This way to create a statistic doesn't permit to have an access on any statistic python object because the **enableStastics** method doesn't return anything.
+Creating a Statistic by this way doesn't permit to have an access on it because the **enableStastics** method doesn't return anything.
 
-This fork provides a new way to create a statistic that returns a statistic python object : 
+This fork provides a new way to create a Statistic which can be modified from the python parameter file : 
 
 ```
 a = sst.Component("a", "ctest.CtestComponent")
@@ -22,20 +22,20 @@ statA = a.setStatistic("traffic_intensity")
 statA.addParams({"type":"sst.StatVTK"})
 ```
 
-The second line creates a statistic named **traffic_intensity**.
-The third line brings the type **sst.StatVTK** to the statistic object using **addParams** method.
+The second line creates a Statistic named **traffic_intensity**.
+The third line brings the type **sst.StatVTK** to the Statistic object using its **addParams** method.
 
 # How does that work
-The idea was to reproduce the mechanism of subComponent creation:
+The idea is to reproduce the mechanism of SubComponent creation:
 ```
 subA = a.setSubComponent("port0", "ctest.ActivePort")
 ```
-This line shows the way to create a subComponent from a component. The way to create a statistic for a component is basically the same.
-The difference are the **setStatistic** method used only one parameter instead of two for **setSubComponent** and the type of the object returned is not the same.
+This line shows the way to create a SubComponent from a Component. Creating a Statistic for Component is basically the same thing.
+The differences between **setStatistic** and **setSubComponent** methods are the first one uses only one parameter instead of two for the other one and the type of the object returned is not the same.
 
 ## Update of the ConfigComponent class
 
-The pymodel_comp.cc file holds the **componentMethods** table which defines the associations between the methods of a component python object and its corresponding C++ method:
+The pymodel_comp.cc file holds the **componentMethods** table which defines the associations between the methods of a Component in python and its corresponding C++ methods:
 
 ```
 // pymodel_comp.cc - static PyMethodDef componentMethods[]
@@ -49,7 +49,7 @@ The pymodel_comp.cc file holds the **componentMethods** table which defines the 
 ...
 ```
 
-Calling **setSubComponent** method on a component python object results in calling the **compSetSubComponent** method on this C++ file. As a same way, the **setStatistic** python method is associated to the **compSetStatistic** C++ method.
+Calling **setSubComponent** method on a Component python object results in calling the **compSetSubComponent** C++ method. As a same way, the **setStatistic** python method is associated to the **compSetStatistic** C++ method.
 
 The **compSetStatistic** is the new method that permits to : 
 1.  Create a new ConfigStatistic object and to provide it to the **enabledStatistics** vector, which is a member variable of the ConfigComponent object. This part is also done by the **enableStatistic** method of the current API .
