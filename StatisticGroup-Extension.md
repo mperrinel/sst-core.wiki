@@ -33,6 +33,29 @@ group.addStatistic(statA) // New way to add a Statistic to a group
 The new way shows three differences : 
 1. The addStatistic method permits to add a Statistic to a group using the new Statistic python object (**StatA** python variable in the example)
 2. The addStatistic method doesn't permit to add a Statistic using its name and parameters anymore.
-3. The addComponent method, which still work, is deprecated since it is confusing with the addStatistic method. Adding a component to a StatisticGroup only made sense in the case where one ore more Statistic are attached to group. Since that we can access the Statistic on the python file, we can now simply and directly add the Statistic to the group.
+3. The addComponent method, which still work, is deprecated since it is confusing with the addStatistic method. Adding a component to a StatisticGroup only made sense in the case where one ore more Statistic are attached to group. Since that we can access the Statistic on the python file, we can now directly add the Statistic to the group.
+
+# How does that work
+
+The pymodel_statgroup file has been modified to be compatible with a StatisticPy_t object:
+
+```
+ // pymodel_statgroup.cc - sgAddStat method
+ ...
+ ConfigStatGroup *csg = ((StatGroupPy_t*)self)->ptr;
+
+ if ( PyObject_TypeCheck(args, &PyModel_StatType)) {
+        csg->addStatistic(((StatisticPy_t*)args)->obj->getID());
+    } else {
+        PyErr_SetString(PyExc_TypeError, "Expected Statistic type");
+        return nullptr;
+    }
+ ...
+```
+
+This **sgAddStat** method share basically the same logical as the **sgAddComp** method.
+The **args** coming from python are expected to be a Statistic object.
+
+This code also shows that the **addStatistic** method of the **ConfigStatGroup** class expects now a StatisticId_t instead of the name and the parameters of the Statistic.
 
 
