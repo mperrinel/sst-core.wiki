@@ -84,13 +84,18 @@ The StatisticGroup class, which is widely used by the **StatEngine** class has b
 2. The method claimsStatistic, which was confusing, has been removed
 3. The **statNames** member variable, has been renamed to **statistics** since it contains some **StatisticId_t** and not some Statistic names anymore.
 
-## Update of the StatEngine
+## Update of the StatProcessingEngine
 
-The StatEngine class holds two members variables dedicated to the StatisticGroup:
-1. The **m_defaultGroup**. If a Statistic is not associated to any specific StatisticGroup, the StatEngine will affected it to the default group.
+The St StatProcessingEngine tEngine class holds two members variables dedicated to the StatisticGroup:
+1. The **m_defaultGroup**. If a Statistic is not associated with any specific StatisticGroup, the StatEngine will affected it to the default group.
 2. The **m_statGroups** which is a vector of StatisticGroup. Every StatisticGroup created from the python file are listed here.
 
 
-The **Setup** method of the StatEngine is responsible, concerning the StatisticGroup of : 
+Specifically to the StatisticGroup, the **Setup** method of the StatEngine is responsible to : 
 1. Fill the **m_statGroups** using the ConfigStatGroup list found from the ConfigGraph.
-2. Update every StatisticGroup member variables using the statistics.
+2. Update every StatisticGroup member variable using their statistics. 
+
+The **Setup** method loops on the StatisticGroup and fill the **components** member variable with the components associated to the ConfigStatic found using the **statistics** member variable. That way, we can ensure that every **components** and **statistics** variable members of every StatisticGroup are corresponding. In addition, another loop permits to ensure that every components knows every statistics of the same group. That is done by finding the ConfigComponent using the graph and the StatisticId_t and calling the **addStatistic** and the **setStatisticParameters** method on it.
+
+The **registerStatisticCore** method has been updated. The old **getGroupForStatistic** method has been removed and replaced by a simple loop on the **m_statGroups** member variable to find a group corresponding to the **StatisticBase** Component provided as a parameter. If no specific group is found, it uses the default group. Finally the **addStatistic** method of the group is used to add the stat parameter.
+
