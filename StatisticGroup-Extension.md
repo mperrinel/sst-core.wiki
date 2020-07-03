@@ -86,7 +86,7 @@ The StatisticGroup class, which is widely used by the **StatEngine** class has b
 
 ## Update of the StatProcessingEngine
 
-The St StatProcessingEngine tEngine class holds two members variables dedicated to the StatisticGroup:
+The StatProcessingEngine Engine class holds two members variables dedicated to the StatisticGroup:
 1. The **m_defaultGroup**. If a Statistic is not associated with any specific StatisticGroup, the StatEngine will affected it to the default group.
 2. The **m_statGroups** which is a vector of StatisticGroup. Every StatisticGroup created from the python file are listed here.
 
