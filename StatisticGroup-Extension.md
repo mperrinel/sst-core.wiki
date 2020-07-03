@@ -82,7 +82,15 @@ std::vector<StatisticId_t> statNames;
 The StatisticGroup class, which is widely used by the **StatEngine** class has been updated:
 1. The method containsStatistic, which wasn't used anywhere, has been removed
 2. The method claimsStatistic, which was confusing, has been removed
-3. The **statNames** member variable, has been renamed to **statistics** since it contains some ** StatisticId_t** and not some Statistic names anymore.
+3. The **statNames** member variable, has been renamed to **statistics** since it contains some **StatisticId_t** and not some Statistic names anymore.
 
 ## Update of the StatEngine
-TODO
+
+The StatEngine class holds two members variables dedicated to the StatisticGroup:
+1. The **m_defaultGroup**. If a Statistic is not associated to any specific StatisticGroup, the StatEngine will affected it to the default group.
+2. The **m_statGroups** which is a vector of StatisticGroup. Every StatisticGroup created from the python file are listed here.
+
+
+The **Setup** method of the StatEngine is responsible, concerning the StatisticGroup of : 
+1. Fill the **m_statGroups** using the ConfigStatGroup list found from the ConfigGraph.
+2. Update every StatisticGroup member variables using the statistics.
