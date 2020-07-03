@@ -58,4 +58,22 @@ The **args** coming from python are expected to be a Statistic object.
 
 This code also shows that the **addStatistic** method of the **ConfigStatGroup** class expects now a StatisticId_t instead of the name and the parameters of the Statistic.
 
+## Update of the ConfigStatGroup type
+The main update of the ConfigStatGroup class is about its **statistics** member variable that has changed from : 
+```
+std::map<std::string, Params> statistics;
+```
+to : 
+```
+std::vector<StatisticId_t> statistics;
+```
+
+The new version holds only the id of a Statistic. This modification impacts the ConfigStatistiGroup class itself in the way that the **addStatistic** method requests now a StatisticId_t as a parameter and the **StatisticGroup** class for which its **statNames** member variable has changed from 
+```
+std::vector<std::string> statNames;
+```
+to
+```
+std::vector<StatisticId_t> statNames;
+```
 
