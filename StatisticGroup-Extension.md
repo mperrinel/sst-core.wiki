@@ -13,7 +13,7 @@ group = sst.StatisticGroup("StatVTKGroup")
 group.setOutput(sst.StatisticOutput("sst.statisticoutputexodus", {"filepath": "$HOME/trafEXODUS.e", "count_x":"4", "count_y":"4"}))
 
 group.addComponent(a)
-group.addStatistic("traffic_intensity", {"resetOnRead": False}))// New way to add a Statistic to a group
+group.addStatistic("traffic_intensity", {"resetOnRead": False}))
 ```
 This is how the new StatisticGroup API permits to add a Statistic to a group:
 
