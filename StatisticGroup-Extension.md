@@ -82,7 +82,7 @@ std::vector<StatisticId_t> statNames;
 The StatisticGroup class, which is widely used by the **StatEngine** class has been updated:
 1. The method containsStatistic, which wasn't used anywhere, has been removed
 2. The method claimsStatistic, which was confusing, has been removed
-3. The **statNames** member variable, has been renamed to **statistics** since it contains some ** StatisticId_t** and not some Statistic name anymore.
+3. The **statNames** member variable, has been renamed to **statistics** since it contains some ** StatisticId_t** and not some Statistic names anymore.
 
 ## Update of the StatEngine
-
+TODO
