@@ -68,12 +68,21 @@ to :
 std::vector<StatisticId_t> statistics;
 ```
 
-The new version holds only the id of a Statistic. This modification impacts the ConfigStatistiGroup class itself in the way that the **addStatistic** method requests now a StatisticId_t as a parameter and the **StatisticGroup** class for which its **statNames** member variable has changed from 
+The new version holds only the id of a Statistic. This modification impacts the ConfigStatistiGroup class itself in the way that the **addStatistic** method requests now a StatisticId_t as a parameter and the **StatisticGroup** class for which its **statNames** member variable has changed from : 
 ```
 std::vector<std::string> statNames;
 ```
-to
+to : 
 ```
 std::vector<StatisticId_t> statNames;
 ```
+
+## Update of the StatisticGroup
+
+The StatisticGroup class, which is widely used by the **StatEngine** class has been updated:
+1. The method containsStatistic, which wasn't used anywhere, has been removed
+2. The method claimsStatistic, which was confusing, has been removed
+3. The **statNames** member variable, has been renamed to **statistics** since it contains some ** StatisticId_t** and not some Statistic name anymore.
+
+## Update of the StatEngine
 
