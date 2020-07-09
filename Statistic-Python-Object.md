@@ -52,7 +52,7 @@ The pymodel_comp.cc file holds the **componentMethods** table which defines the 
 Calling **setSubComponent** method on a Component python object results in calling the **compSetSubComponent** C++ method. As a same way, the **setStatistic** python method is associated to the **compSetStatistic** C++ method.
 
 The **compSetStatistic** is the new method that permits to : 
-1.  Create a new **ConfigStatistic** object and providing it to the **enabledStatistics** vector, which is a member variable of the ConfigComponent object. This part is also done by the **enableStatistic** method of the current API .
+1.  Create a new **ConfigStatistic** object and providing it to the **enabledStatistics** vector, which is a member variable of the ConfigComponent object. This part is also done by the **enableStatistic** method of the API .
 2.  Create a Statistic python object and returns it to the python side.
 
 ## The new ConfigStatistic type
