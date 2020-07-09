@@ -1,8 +1,8 @@
-This page explains the architecture of the new Statistic Python Object and the modification done on the Current Statistic API.
+This page explains the architecture of the new Statistic Python Object and the modification done on the Statistic API.
 
 # How to create a Statistic Python Object
 
-The current Statistic API of sst-core permits to enable a statistic for a component : 
+The old Statistic API of sst-core permits to enable a statistic for a component : 
 
 ```
 a = sst.Component("a", "ctest.CtestComponent")
@@ -12,7 +12,7 @@ a.enableStatistics(["traffic_intensity"], {"type":"sst.StatVTK"})
 The first line creates a Component named **a** of type **ctest.CtestComponent**.
 The second line enables a Statistic named **traffic_intensity** of type **sst.StatVTK**.
 
-Creating a Statistic by this way doesn't permit to have an access on it because the **enableStastics** method doesn't return anything.
+Creating a Statistic by this way doesn't provide an access on it because the **enableStastics** method doesn't return anything.
 
 This fork provides a new way to create a Statistic which can be modified from the python parameter file : 
 
