@@ -29,9 +29,9 @@ The statistic class has two member variables:
 ```
 
 The **traffic_event_map_** holds for every **time** of the simulation, the corresponding **traffic_event**
-The stat_3d_viz_ holds the geometry of the Statistic provided by the **Params** parameter of the Statistic **constructor**.
+The **stat_3d_viz_** holds the geometry of the Statistic provided by the **Params** parameter of the **StatVTK constructor**.
 
-The StatVTK needs three parameters for the collection : 
+The **StatVTK** needs three parameters for the collection : 
 * The time of the event collected (uint64_t)
 * The port number of the component (int)
 * The value of the intensity collected (double)
@@ -40,10 +40,30 @@ The collection is done through the method :
 ```
 void addData_impl(uint64_t time, int port, double intensity);
 ```
-A traffic_event is created using the time, port and intensity parameters. Its structure is very simple since it contains only a concatenation of these parameters. Once the traffic_event is created, it is inserted into a traffic_event_map.
+A traffic_event is created using the time, the port and intensity parameters. Its structure is very simple :
+```
+struct traffic_event {
+    uint64_t time_; // progress time
+    int port_;
+    //this is mutable due to the nonsense that is
+    //C++ sets that does not allow modifying items in the set
+    //even after collision
+    mutable double color_;
+    std::string compName_;
+
+    traffic_event(uint64_t t, int port, double color, std::string compName) :
+    time_(t), port_(port), color_(color), compName_(compName)
+    {
+    }
+
+};
+```
+A **traffic_event** needs the name of the component on which it has been collected.
+Once the traffic_event is created, it is inserted into a traffic_event_map.
 
 
 ## StatisticOutputEXODUS
+The StatisticOutputEXODUS aims to output the traffic intensity collected into an Exodus file.
 The StatisticOutputEXODUS inherits from the StatisticOutput templated class : 
 ```
 class StatisticOutputEXODUS : public StatisticOutput
@@ -58,7 +78,7 @@ private:
 std::multimap<uint64_t, traffic_event> m_traffic_progress_map;
 ```
 
-The _output_ method aims to concatenate all of the statistic _traffic_event_map_  into the _m_traffic_progress_map_ of the class : 
+The _output_ method aims to concatenate all of the statistic traffic_event_map_  into the m_traffic_progress_map_ of the class : 
 
 For the StatVTK case, it is not possible to fill it partially like it is done for other rows/columns output formats. That's why, the file is filled once at the end of the simulation.
 
