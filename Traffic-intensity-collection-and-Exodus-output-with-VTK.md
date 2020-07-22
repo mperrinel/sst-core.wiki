@@ -64,7 +64,7 @@ Once the traffic_event is created, it is inserted into a traffic_event_map.
 
 ## StatisticOutputEXODUS
 The **StatisticOutputEXODUS** aims to output the traffic intensity collected into an Exodus file.
-The class inherits from the StatisticOutput templated class : 
+The class inherits from the **StatisticOutput** templated class : 
 ```
 class StatisticOutputEXODUS : public StatisticOutput
 
@@ -75,10 +75,12 @@ void endOfSimulation() override;
 ...
 
 private:
-std::multimap<uint64_t, traffic_event> m_traffic_progress_map;
+ std::string              m_FilePath;
+ std::multimap<uint64_t, traffic_event> m_traffic_progress_map;
+ std::set<Stat3DViz, compare_stat3dviz> m_stat_3d_viz_list_;
 ```
 
-The **output** method aims to concatenate all of the statistic traffic_event_map_  into the m_traffic_progress_map_ of the class : 
+The **output** method work as an aggregator of all the **StatVTK traffic_event_map_** member variable into the m_traffic_progress_map member variable of this class. In addition, all of the **StatVTK stat_3d_viz_** are aggregated into the m_stat_3d_viz_list_ member variable of this class: 
 ```
  if(endOfSimFlag) {
       StatVTK* vtkStat = dynamic_cast<StatVTK *>(statistic);
@@ -89,15 +91,25 @@ The **output** method aims to concatenate all of the statistic traffic_event_map
       m_stat_3d_viz_list_.insert(vtkStat->geStat3DViz());
     }
 ```
-For the StatVTK statistic, that does not make sense to partially output the traffic intensity collected it is done for other Statistics and all StatisticFieldsOutput output formats. That's why, the Exodus file is filled once, at the end of the simulation.
+For the **StatVTK** statistic, that doesn't make sense to partially output the traffic intensity collected like it is done for other Statistics and all **StatisticFieldsOutput** output formats. That's why, the Exodus file is filled completely, at the end of the simulation : 
 
-If the architecture contains 12 switches and a switch contains 14 ports, that means the _output_ method with the parameter `endOfSimFlag` set to _True_ will be called 12 * 14 = 168 times. Each of these times, the m_traffic_progress_map is increased using the current statistic _traffic_event_map_.
+```
+void StatisticOutputEXODUS::endOfSimulation()
+{
+    StatVTK::outputExodus(m_FilePath, std::move(m_traffic_progress_map),
+                          std::move(m_stat_3d_viz_list_)
+                          );
 
-Finally, the _endOfSimulation_ method aims to generate the exodus file using the  _traffic_event_map_ and the topology of the component.
+    // Close the file
+    closeFile();
+}
+```
 
-TODO: How the exodus file is filled (using VTK)
+# How the exodus file is filled (using VTK)
+TODO
 
 # How to enable the statistic in a python parameters file
+TODO 
 The way that the VTK statistic can be enable is the same as for others [statistics](http://sst-simulator.org/SSTPages/SSTDeveloperSSTStatisticsAPI/)
 
 For instance, the end of the python parameters file should contains : 
