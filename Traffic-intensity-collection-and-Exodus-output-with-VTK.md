@@ -63,8 +63,8 @@ Once the traffic_event is created, it is inserted into a traffic_event_map.
 
 
 ## StatisticOutputEXODUS
-The StatisticOutputEXODUS aims to output the traffic intensity collected into an Exodus file.
-The StatisticOutputEXODUS inherits from the StatisticOutput templated class : 
+The **StatisticOutputEXODUS** aims to output the traffic intensity collected into an Exodus file.
+The class inherits from the StatisticOutput templated class : 
 ```
 class StatisticOutputEXODUS : public StatisticOutput
 
@@ -78,9 +78,18 @@ private:
 std::multimap<uint64_t, traffic_event> m_traffic_progress_map;
 ```
 
-The _output_ method aims to concatenate all of the statistic traffic_event_map_  into the m_traffic_progress_map_ of the class : 
+The **output** method aims to concatenate all of the statistic traffic_event_map_  into the m_traffic_progress_map_ of the class : 
+```
+ if(endOfSimFlag) {
+      StatVTK* vtkStat = dynamic_cast<StatVTK *>(statistic);
+      for (const auto & eventIte : vtkStat->getEvents()) {
+        m_traffic_progress_map.insert(eventIte);
+      }
 
-For the StatVTK case, it is not possible to fill it partially like it is done for other rows/columns output formats. That's why, the file is filled once at the end of the simulation.
+      m_stat_3d_viz_list_.insert(vtkStat->geStat3DViz());
+    }
+```
+For the StatVTK statistic, that does not make sense to partially output the traffic intensity collected it is done for other Statistics and all StatisticFieldsOutput output formats. That's why, the Exodus file is filled once, at the end of the simulation.
 
 If the architecture contains 12 switches and a switch contains 14 ports, that means the _output_ method with the parameter `endOfSimFlag` set to _True_ will be called 12 * 14 = 168 times. Each of these times, the m_traffic_progress_map is increased using the current statistic _traffic_event_map_.
 
