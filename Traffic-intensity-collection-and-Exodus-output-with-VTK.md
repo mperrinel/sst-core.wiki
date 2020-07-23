@@ -80,7 +80,7 @@ private:
  std::set<Stat3DViz, compare_stat3dviz> m_stat_3d_viz_list_;
 ```
 
-The **output** method work as an aggregator of all the **StatVTK traffic_event_map_** member variable into the m_traffic_progress_map member variable of this class. In addition, all of the **StatVTK stat_3d_viz_** are aggregated into the m_stat_3d_viz_list_ member variable of this class: 
+The **output** method works as an aggregator of all the **StatVTK traffic_event_map_** member variables into the **m_traffic_progress_map** member variable of this class. In addition, all of the **StatVTK stat_3d_viz_** are aggregated into the m_stat_3d_viz_list_ member variable of this class: 
 ```
  if(endOfSimFlag) {
       StatVTK* vtkStat = dynamic_cast<StatVTK *>(statistic);
@@ -91,7 +91,7 @@ The **output** method work as an aggregator of all the **StatVTK traffic_event_m
       m_stat_3d_viz_list_.insert(vtkStat->geStat3DViz());
     }
 ```
-For the **StatVTK** statistic, that doesn't make sense to partially output the traffic intensity collected like it is done for other Statistics and all **StatisticFieldsOutput** output formats. That's why, the Exodus file is filled completely, at the end of the simulation : 
+For the **StatVTK** statistic, that doesn't make sense to partially output the traffic intensity collected like it is done for other Statistics and all **StatisticFieldsOutput** output formats. That's why, the Exodus file is completely filled at the end of the simulation : 
 
 ```
 void StatisticOutputEXODUS::endOfSimulation()
@@ -106,7 +106,59 @@ void StatisticOutputEXODUS::endOfSimulation()
 ```
 
 # How the exodus file is filled (using VTK)
-TODO
+VTK contains a vtkExodusIIWriter that permits to write an Exodus file from a vtkUnstructuredGrid. This format is compatible with temporal data and can be open with Paraview.
+
+The **ouputExodus** method has this signature:
+```
+outputExodus(const std::string& fileroot,
+    std::multimap<uint64_t, traffic_event>&& traffMap,
+    std::set<Stat3DViz, compare_stat3dviz>&& stat3dVizSet)
+```
+The **fileroot** defines the where the Exodus file has to be written.
+The **traffMap** contains the temporal traffic intensity data
+The **stat3dVizSet** contains the geometry of all the Statistics.
+
+## Geometry and unstructured grid
+The first step is to construct the geometry using the **stat3dVizSet** parameter.
+The **vtkUnstructuredGrid** can be filled using this the **SetPoints** and the **SetCells** methods:
+```
+ unstructured_grid->SetPoints(points);
+ unstructured_grid->SetCells(cell_types.data(), cells);
+```
+The **points** parameter is of **vtkPoints** type, the **cells** is of type **vtkCellArray** and the **cells_types** is of type **std::vector<int>**.
+
+A loop is done on the **stat3dVizSet** : 
+```
+ for (const auto& stat3dViz : stat3dVizSet) {
+      Shape3D *shape = stat3dViz.my_shape_;
+      switch (stat3dViz.my_shape_->shape) {
+      case Shape3D::Box: {
+          Box3D * box = static_cast<Box3D*> (shape);
+          // Fill the points
+          points->SetPoint(0 + i, box->x_origin_, box->y_origin_, box->z_origin_);
+          points->SetPoint(1 + i, box->x_origin_ + box->x_extent_, box->y_origin_, box->z_origin_);
+          ...
+          // Fill the cells
+          vtkSmartPointer<vtkHexahedron> cell = vtkSmartPointer<vtkHexahedron>::New();
+          for (int j= 0; j< NUM_POINTS_PER_BOX; ++j) {
+              cell->GetPointIds()->SetId(j, i + j);
+          }
+          cells->InsertNextCell(cell);
+          cell_types.push_back(VTK_HEXAHEDRON);
+          ...
+      case Shape3D::Line: {
+      ...
+```
+The shape of every statistic is retrieved and the corresponding code to fill the points and the cells is called. The **Shape3D** structure defines a **shape** enum list all the available shapes : 
+
+```
+enum Shape {
+     Box,
+     Line
+   };
+``` 
+
+Currently, only the Box and the Line are defined. The first one needs height points to define it when the second needs two points. VTK can represent them using a **vtkHexahedron** and a **vtkLine**. 
 
 # How to enable the statistic in a python parameters file
 TODO 
