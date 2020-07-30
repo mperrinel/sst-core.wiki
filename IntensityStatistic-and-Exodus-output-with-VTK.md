@@ -1,65 +1,59 @@
-# Goal of the VTK statistics
-The VTK statistics aims to collect the traffic intensity of the components and sub components during the simulation. The collected traffic data are then outputed in a exodus file using VTK Exodus writer. This file can be read with Paraview.
+# Goal of the IntensityStatistic
+The **IntensityStatistic** aims to collect the traffic intensity of components and sub components during the simulation. The collected traffic data are then outputed in a exodus file using the VTK Exodus writer. This file can be read with Paraview to produce some screenshot or videos.
 
 # Architecture
-The VTK statistic is developed as a part of the statistics module of sst-core.
+This work is developed as a part of the statistics module of sst-core.
 It is composed of three mains classes :
-* StatVTK : Collect the traffic intensity during the simulation.
-* StatisticOutputEXODUS : Output the traffic intensity collected in an exodus file. The topology is provided by the parameters and transformed into some graphical drawable objects. This is done using the VTK library.
+* IntensityStatistic : Collect the traffic intensity during the simulation.
+* StatisticOutputEXODUS : Aggregate the traffic intensity collected then Output it into an exodus file. This class is pure virtual and needs a child concrete class to works. 
+* VTKStatisticOutputEXODUS : Is a concrete child class of the **StatisticOutputEXODUS** and use the VTK and its vtkExodusWriter to output the traffic intensity. The topology is provided by the parameters (python file) and transformed into some Stat3dViz objects. 
 * vtkTrafficSource : Attach the temporal traffic intensity data to the VTK drawable objects.
 
-## StatVTK
-The StatVTK inherits from the MultiStatistic templated class and is defined in the vtk_stats.h header file:
+## IntensityStatistic
+The IntensityStatistic inherits from the MultiStatistic templated class and is defined in the vtk_stats.h header file:
 ```
-class StatVTK : public MultiStatistic<uint64_t, int, double>
+class IntensityStatistic : public MultiStatistic<uint64_t, double>
 ```
 A MultiStatistic is a Statistic which takes a tuple as templated parameters:
 ```
 template <class... Args>
 using MultiStatistic = Statistic<std::tuple<Args...>>;
 ```
-As a result, `MultiStatistic<uint64_t, int, double>` is the same as a `Statistic<std::tuple<uint64_t, int, double>>`
+As a result, `MultiStatistic<uint64_t, double>` is the same as a `Statistic<std::tuple<uint64_t, double>>`
 
 The statistic class has two member variables:
 ```
-  // vtk_stat.h
+  // statitensity.h
   ...
-  std::multimap<uint64_t, traffic_event> traffic_event_map_;
+  std::vector<intensity_event> intensity_event_vector_;
   Stat3DViz stat_3d_viz_;
 ```
 
-The **traffic_event_map_** holds for every **time** of the simulation, the corresponding **traffic_event**
-The **stat_3d_viz_** holds the geometry of the Statistic provided by the **Params** parameter of the **StatVTK constructor**.
+The **intensity_event_vector_** holds **intensity_event** collected by the Statistic
+The **stat_3d_viz_** holds the geometry of the Statistic provided by the **Params** parameter of the **IntensityStatistic constructor**.
 
-The **StatVTK** needs three parameters for the collection : 
+The **IntensityStatistic** needs two parameters for the collection : 
 * The time of the event collected (uint64_t)
-* The port number of the component (int)
 * The value of the intensity collected (double)
 
 The collection is done through the method : 
 ```
-void addData_impl(uint64_t time, int port, double intensity);
+void addData_impl(uint64_t time, double intensity);
 ```
-A traffic_event is created using the time, the port and intensity parameters. Its structure is very simple :
+A intensity_event is created using the time and intensity parameters. Its structure is very simple :
 ```
-struct traffic_event {
+struct intensity_event {
     uint64_t time_; // progress time
-    int port_;
-    //this is mutable due to the nonsense that is
-    //C++ sets that does not allow modifying items in the set
-    //even after collision
-    mutable double color_;
-    std::string compName_;
+    double intensity_;
 
-    traffic_event(uint64_t t, int port, double color, std::string compName) :
-    time_(t), port_(port), color_(color), compName_(compName)
+    intensity_event(uint64_t t, double intensity) :
+    time_(t), intensity_(intensity)
     {
     }
 
 };
 ```
-A **traffic_event** needs the name of the component on which it has been collected.
-Once the traffic_event is created, it is inserted into a traffic_event_map.
+Once the **intensity_event** is created, it is inserted into a intensity_event_vector_.
 
 
 ## StatisticOutputEXODUS
@@ -76,22 +70,35 @@ void endOfSimulation() override;
 
 private:
  std::string              m_FilePath;
- std::multimap<uint64_t, traffic_event> m_traffic_progress_map;
+ std::multimap<uint64_t, intensity_event> m_traffic_progress_map;
  std::set<Stat3DViz, compare_stat3dviz> m_stat_3d_viz_list_;
 ```
 
-The **output** method works as an aggregator of all the **StatVTK traffic_event_map_** member variables into the **m_traffic_progress_map** member variable of this class. In addition, all of the **StatVTK stat_3d_viz_** are aggregated into the m_stat_3d_viz_list_ member variable of this class: 
+The **output** method aggregates all the **intensity_event** collected from the Statistics **intensity_event_vector_** in the **m_traffic_progress_map** member variable of this class.
+In addition, all of the **IntensityStatistic stat_3d_viz_** are aggregated into the m_stat_3d_viz_list_ member variable of this class: 
 ```
  if(endOfSimFlag) {
-      StatVTK* vtkStat = dynamic_cast<StatVTK *>(statistic);
-      for (const auto & eventIte : vtkStat->getEvents()) {
-        m_traffic_progress_map.insert(eventIte);
-      }
+      IntensityStatistic* intensityStat = dynamic_cast<IntensityStatistic *>(statistic);
+        if (intensityStat) {
+            for (auto eventIte : intensityStat->getEvents()) {
+                 // creation of the sorted event
+                sorted_intensity_event event(this->statisticId_, eventIte);
+                 // creating a cell id here
+                m_traffic_progress_map.emplace(eventIte.time_, event);
+            }
+            auto stat3dViz = intensityStat->geStat3DViz();
+            stat3dViz.setId(this->statisticId_);
+            m_stat_3d_viz_list_.insert(stat3dViz);
 
-      m_stat_3d_viz_list_.insert(vtkStat->geStat3DViz());
+            this->statisticId_ = this->statisticId_ + 1;
+        }
+        else {
+            Output out = Simulation::getSimulation()->getSimulationOutput();
+            out.verbose(CALL_INFO, 1, 0, " : StatisticOutputEXODUS - The ouput won't be produced : the statistic type is not of type  IntensityStatistic\n");
+        }
     }
 ```
-For the **StatVTK** statistic, that doesn't make sense to partially output the traffic intensity collected like it is done for other Statistics and all **StatisticFieldsOutput** output formats. That's why, the Exodus file is completely filled at the end of the simulation : 
+For the **IntensityStatistic** statistic, that doesn't make sense to partially output the traffic intensity collected like it is done for other Statistics and all **StatisticFieldsOutput** output formats. That's why, the Exodus file is completely filled at the end of the simulation : 
 
 ```
 void StatisticOutputEXODUS::endOfSimulation()
