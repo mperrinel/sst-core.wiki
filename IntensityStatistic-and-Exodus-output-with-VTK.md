@@ -181,7 +181,26 @@ enum Shape {
 Currently, only the Box and the Line are defined. The first one needs height points to define it when the second needs two points. VTK can represent them using a **vtkHexahedron** and a **vtkLine**.
 
 ## How the temporal intensity data is attached to the VTK object.
-TODO
+The **vtkTrafficSource** is a **vtkUnstructuredGridAlgorithm**. That means it takes a vtkUnstructuredGrid as input and produces vtkUnstructuredGrid on wich an algorithm has been applied.
+On our case, it will add a traffic intensity array to the vtkUnstructuredGrid of the output : 
+```
+output->GetCellData()->AddArray(this->Traffics);
+```
+**this->Traffics** contains all the intensity data for all the geometry and for one temporal step.
+
+This array is filled using the traffic_progress_map_ coming from the aggregation done by the **VTKStatisticOutputExodus**:
+```
+    output->GetInformation()->Set(vtkDataObject::DATA_TIME_STEP(), reqTS);
+
+    //Updade and Send traffic to output
+    auto currentIntensities =  traffic_progress_map_.equal_range(reqTS);
+
+    for(auto it = currentIntensities.first; it != currentIntensities.second; ++it){
+        auto& event = it->second;
+        this->Traffics->SetValue(event.id_, event.ie_.intensity_);
+    }
+```
+**reqTs** contains the current time step. Then a range of intensities are extracted from the map using it. A loop is done on these intensities and permit to associated the correct intensity for the correct cell, at the correct time.
 
 # How to enable the statistic in a python parameters file 
 The way that the VTK statistic can be enable is the same as for others [statistics](http://sst-simulator.org/SSTPages/SSTDeveloperSSTStatisticsAPI/)
