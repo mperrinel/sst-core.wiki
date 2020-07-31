@@ -104,22 +104,34 @@ For the **IntensityStatistic** statistic, that doesn't make sense to partially o
 ```
 void StatisticOutputEXODUS::endOfSimulation()
 {
-    StatVTK::outputExodus(m_FilePath, std::move(m_traffic_progress_map),
-                          std::move(m_stat_3d_viz_list_)
-                          );
+    this->outputConsole();
+    this->writeExodus();
 
     // Close the file
     closeFile();
 }
 ```
 
+The **writeExodus** method is pure virtual, meaning that a child class of **StatisticOutputEXODUS** is necessary to produce the Exodus file. Here is the **VTKStatisticOutputEXODUS** that inherits from **StatisticOutputEXODUS** and that implements the **writeExodus** method.
+
+```
+void VTKStatisticOutputEXODUS::writeExodus() {
+
+    vtkTrafficSource::vtkOutputExodus(m_FilePath, std::move(m_traffic_progress_map),
+                          std::move(m_stat_3d_viz_list_)
+                          );
+}
+
+``` 
+This method called the **vtkOutputExodus** static method which is defined in the **vtkTrafficSource** class.
+
 # How the exodus file is filled (using VTK)
 VTK contains a vtkExodusIIWriter that permits to write an Exodus file from a vtkUnstructuredGrid. This format is compatible with temporal data and can be open with Paraview.
 
-The **ouputExodus** method has this signature:
+The ** vtkOutputExodus** method has this signature:
 ```
-outputExodus(const std::string& fileroot,
-    std::multimap<uint64_t, traffic_event>&& traffMap,
+vtkOutputExodus(const std::string& fileroot,
+    std::multimap<uint64_t, sorted_intensity_event>&& traffMap,
     std::set<Stat3DViz, compare_stat3dviz>&& stat3dVizSet)
 ```
 The **fileroot** defines the where the Exodus file has to be written.
@@ -168,17 +180,16 @@ enum Shape {
 
 Currently, only the Box and the Line are defined. The first one needs height points to define it when the second needs two points. VTK can represent them using a **vtkHexahedron** and a **vtkLine**. 
 
-# How to enable the statistic in a python parameters file
-TODO 
+# How to enable the statistic in a python parameters file 
 The way that the VTK statistic can be enable is the same as for others [statistics](http://sst-simulator.org/SSTPages/SSTDeveloperSSTStatisticsAPI/)
 
 For instance, the end of the python parameters file should contains : 
 ```
-sst.enableStatisticForComponentType("macro.snappr_switch",'traffic_intensity',{"type":"sst.StatVTK"})
-sst.setStatisticOutput("sst.statisticoutputexodus")
+sst.enableStatisticForComponentType("macro.snappr_switch",'traffic_intensity',{"type":"sst.IntensityStatistic"})
+sst.setStatisticOutput("sst.vtkstatisticoutputexodus")
 ```
 
-In this example, the _sst.StatVTK_ will be activated for the _macro.snappr_switch_ component and uses the _traffic_intensity_ registered by the some compatible components to do the collection. The _sst.statisticoutputexodus_ activates the _exodus_ output.
+In this example, the **IntensityStatistic** will be activated for the **macro.snappr_switch** component and uses the **traffic_intensity** registered by the some compatible components to do the collection. The **sst.vtkstatisticoutputexodus** activates the exodus output.
 
-More details about how _traffic_intensity_ is registered are available [here](https://github.com/mperrinel/sst-macro/wiki/How-to-make-a-component-compatible-with-StatVTK).
+More details about how **traffic_intensity** is registered are available [here](https://github.com/mperrinel/sst-macro/wiki/How-to-make-a-component-compatible-with-StatVTK).
 
