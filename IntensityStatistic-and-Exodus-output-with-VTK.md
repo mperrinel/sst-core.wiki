@@ -58,7 +58,7 @@ Once the **intensity_event** is created, it is inserted into a intensity_event_v
 
 ## StatisticOutputEXODUS
 The **StatisticOutputEXODUS** aims to output the traffic intensity collected into an Exodus file.
-The class inherits from the **StatisticOutput** templated class : 
+The class inherits from the **StatisticOutput** templated class and is pure virtual : 
 ```
 class StatisticOutputEXODUS : public StatisticOutput
 
@@ -74,8 +74,8 @@ private:
  std::set<Stat3DViz, compare_stat3dviz> m_stat_3d_viz_list_;
 ```
 
-The **output** method aggregates all the **intensity_event** collected from the Statistics **intensity_event_vector_** in the **m_traffic_progress_map** member variable of this class.
-In addition, all of the **IntensityStatistic stat_3d_viz_** are aggregated into the m_stat_3d_viz_list_ member variable of this class: 
+The **output** method aggregates all the **intensity_event** collected by the Statistics **intensity_event_vector_** in the **m_traffic_progress_map** member variable of the **StatisticOutputEXODUS** class.
+In addition, all of the **IntensityStatistic stat_3d_viz_** are also aggregated into the **m_stat_3d_viz_list_** member variable of this class: 
 ```
  if(endOfSimFlag) {
       IntensityStatistic* intensityStat = dynamic_cast<IntensityStatistic *>(statistic);
@@ -83,7 +83,6 @@ In addition, all of the **IntensityStatistic stat_3d_viz_** are aggregated into 
             for (auto eventIte : intensityStat->getEvents()) {
                  // creation of the sorted event
                 sorted_intensity_event event(this->statisticId_, eventIte);
-                 // creating a cell id here
                 m_traffic_progress_map.emplace(eventIte.time_, event);
             }
             auto stat3dViz = intensityStat->geStat3DViz();
@@ -98,6 +97,8 @@ In addition, all of the **IntensityStatistic stat_3d_viz_** are aggregated into 
         }
     }
 ```
+The aggregation is done only once, when the **endOfSimFlag**. The StatisticExodusOutput is currently only compatible with the **IntensityStatistic**. That's why, it does nothing if the **Statistic** is of another type.
+Furthermore, the aggregation is in charge of creating an unique id for each **stat3dViz** object. This id permits to do the link between an intensity event and the Statistic object. Since **intensity_event** cannot hold an id, it is transformed as a **sorted_intensity_event** which can hold the id.
 For the **IntensityStatistic** statistic, that doesn't make sense to partially output the traffic intensity collected like it is done for other Statistics and all **StatisticFieldsOutput** output formats. That's why, the Exodus file is completely filled at the end of the simulation : 
 
 ```
