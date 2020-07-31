@@ -178,7 +178,10 @@ enum Shape {
    };
 ``` 
 
-Currently, only the Box and the Line are defined. The first one needs height points to define it when the second needs two points. VTK can represent them using a **vtkHexahedron** and a **vtkLine**. 
+Currently, only the Box and the Line are defined. The first one needs height points to define it when the second needs two points. VTK can represent them using a **vtkHexahedron** and a **vtkLine**.
+
+## How the temporal intensity data is attached to the VTK object.
+TODO
 
 # How to enable the statistic in a python parameters file 
 The way that the VTK statistic can be enable is the same as for others [statistics](http://sst-simulator.org/SSTPages/SSTDeveloperSSTStatisticsAPI/)
