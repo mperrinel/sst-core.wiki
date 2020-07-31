@@ -194,5 +194,3 @@ sst.setStatisticOutput("sst.vtkstatisticoutputexodus")
 
 In this example, the **IntensityStatistic** will be activated for the **macro.snappr_switch** component and uses the **traffic_intensity** registered by the some compatible components to do the collection. The **sst.vtkstatisticoutputexodus** activates the exodus output.
 
-More details about how **traffic_intensity** is registered are available [here](https://github.com/mperrinel/sst-macro/wiki/How-to-make-a-component-compatible-with-StatVTK).
-
