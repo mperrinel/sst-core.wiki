@@ -3,14 +3,18 @@ The **IntensityStatistic** aims to collect the traffic intensity of components a
 
 # Architecture
 This work is developed as a part of the statistics module of sst-core.
-It is composed of three mains classes :
+It is composed of a Statistic class and some output classes :
 * IntensityStatistic : Collect the traffic intensity during the simulation.
 * StatisticOutputEXODUS : Aggregate the traffic intensity collected then Output it into an exodus file. This class is pure virtual and needs a child concrete class to works. 
 * VTKStatisticOutputEXODUS : Is a concrete child class of the **StatisticOutputEXODUS** and use the VTK and its vtkExodusWriter to output the traffic intensity. The topology is provided by the parameters (python file) and transformed into some Stat3dViz objects. 
 * vtkTrafficSource : Attach the temporal traffic intensity data to the VTK drawable objects.
 
+The **VTKStatisticOutputEXODUS** and the **vtkTrafficSource** depends on VTK and require some new options to be activated with the sst configuration : 
+* --with-vtk=$VTK_INSTALL_PATH
+* --enable-vtk=$VTK_VERSION
+
 ## IntensityStatistic
-The IntensityStatistic inherits from the MultiStatistic templated class and is defined in the vtk_stats.h header file:
+The IntensityStatistic inherits from the MultiStatistic templated class and is defined in the statintensity.h header file:
 ```
 class IntensityStatistic : public MultiStatistic<uint64_t, double>
 ```
