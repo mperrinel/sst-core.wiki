@@ -13,6 +13,8 @@ The **VTKStatisticOutputEXODUS** and the **vtkTrafficSource** depends on VTK and
 * --with-vtk=$VTK_INSTALL_PATH
 * --enable-vtk=$VTK_VERSION
 
+The feature has been tested with VTK 8.1. For this case, the --with-vtk needs to be filled with the installation repository of VTK, and the --enable-vtk needs to be filled with the version of the VTK used (e.g. --enable-vtk=8.1) 
+
 ## IntensityStatistic
 The IntensityStatistic inherits from the MultiStatistic templated class and is defined in the statintensity.h header file:
 ```
