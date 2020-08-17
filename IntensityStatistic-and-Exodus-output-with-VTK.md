@@ -1,5 +1,5 @@
 # Goal of the IntensityStatistic
-The **IntensityStatistic** aims to collect the traffic intensity of components and sub components during the simulation. The collected traffic data are then outputed in a exodus file using the VTK Exodus writer. This file can be read with Paraview to produce some screenshot or videos.
+The **IntensityStatistic** aims to collect the traffic intensity of components and sub components during the simulation. The collected traffic data are then outputed in a exodus file using the VTK Exodus writer. This file can be read with Paraview to produce some screenshots or videos.
 
 # Architecture
 This work is developed as a part of the statistics module of sst-core.
@@ -53,7 +53,7 @@ struct intensity_event {
 
 };
 ```
-Once the **intensity_event** is created, it is inserted into a intensity_event_vector_.
+Once the **intensity_event** is created, it is inserted into the **intensity_event_vector_**.
 
 
 ## StatisticOutputEXODUS
@@ -97,8 +97,8 @@ In addition, all of the **IntensityStatistic stat_3d_viz_** are also aggregated 
         }
     }
 ```
-The aggregation is done only once, when the **endOfSimFlag**. The StatisticExodusOutput is currently only compatible with the **IntensityStatistic**. That's why, it does nothing if the **Statistic** is of another type.
-Furthermore, the aggregation is in charge of creating an unique id for each **stat3dViz** object. This id permits to do the link between an intensity event and the Statistic object. Since **intensity_event** cannot hold an id, it is transformed as a **sorted_intensity_event** which can hold the id.
+The aggregation is done only once, when the **endOfSimFlag** is true. The StatisticExodusOutput is currently only compatible with the **IntensityStatistic**. That's why, it does nothing if the **Statistic** is of another type.
+Furthermore, the aggregation is in charge of creating an unique id for each **stat3dViz** object. This id permits to do the link between an intensity event and the Statistic object. Since **intensity_event** cannot hold an id, it is transformed into a **sorted_intensity_event** which can hold the id.
 For the **IntensityStatistic** statistic, that doesn't make sense to partially output the traffic intensity collected like it is done for other Statistics and all **StatisticFieldsOutput** output formats. That's why, the Exodus file is completely filled at the end of the simulation : 
 
 ```
@@ -211,5 +211,5 @@ sst.enableStatisticForComponentType("macro.snappr_switch",'traffic_intensity',{"
 sst.setStatisticOutput("sst.vtkstatisticoutputexodus")
 ```
 
-In this example, the **IntensityStatistic** will be activated for the **macro.snappr_switch** component and uses the **traffic_intensity** registered by the some compatible components to do the collection. The **sst.vtkstatisticoutputexodus** activates the exodus output.
+In this example, the **IntensityStatistic** will be activated for the **macro.snappr_switch** component and uses the **traffic_intensity** registered by some compatible components to do the collection. The **sst.vtkstatisticoutputexodus** activates the exodus output.
 
